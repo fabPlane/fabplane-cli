@@ -118,11 +118,11 @@ describe("integration skills", () => {
     }
   });
 
-  it("the main README only uses real fabplane commands", () => {
+  it("the retirement notice directs users to the supported launcher and API", () => {
     const text = readFileSync(join(root, "README.md"), "utf8");
-    const cmds = fabplaneCommands(text);
-    assert.ok(cmds.length > 20);
-    assert.deepEqual(cmds.map(checkCommand).filter((x): x is string => x !== null), []);
+    assert.match(text, /@fabplane\/mcp/);
+    assert.match(text, /fabplane\.com\/docs\/api/);
+    assert.deepEqual(fabplaneCommands(text), []);
   });
 
   it("the checker rejects unknown commands and flags", () => {

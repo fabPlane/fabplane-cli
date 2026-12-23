@@ -67,27 +67,3 @@ describe("spec coverage", () => {
     }
   });
 });
-
-describe("workflows", () => {
-  const wf = (name: string) => readFileSync(join(root, ".github", "workflows", name), "utf8");
-
-  it("publish.yml checks NPM_TOKEN first and gates npm publish on it", () => {
-    const text = wf("publish.yml");
-    const steps = text.slice(text.indexOf("steps:"));
-    assert.ok(steps.indexOf("Check NPM_TOKEN") < steps.indexOf("actions/checkout"), "the token check is the first step");
-    assert.match(text, /::error title=NPM_TOKEN missing::Please add the NPM_TOKEN repository secret/);
-    assert.match(text, /exit 1/);
-    const publish = text.slice(text.indexOf("- name: npm publish"));
-    assert.match(publish, /if: steps\.token\.outputs\.present == 'true'/);
-    assert.match(publish, /npm publish --provenance --access public/);
-    assert.match(text, /id-token: write/);
-  });
-
-  it("sync-api.yml runs weekly and on demand and tolerates a missing endpoint", () => {
-    const text = wf("sync-api.yml");
-    assert.match(text, /cron: "0 3 \* \* 1"/);
-    assert.match(text, /workflow_dispatch/);
-    assert.match(text, /peter-evans\/create-pull-request@v\d+/);
-    assert.match(text, /if: steps\.sync\.outputs\.changed == 'true'/);
-  });
-});
